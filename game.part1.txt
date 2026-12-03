@@ -1,0 +1,93 @@
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const cityCanvas=document.querySelector('#city-canvas');
+  const places={praca:'Praça',entrada:'Entrada',estrada:'Estrada'};
+  const starter=()=>({money:0,sales:0,level:1,autoSell:true,products:[
+    {name:'Bolo de chocolate',price:12},
+    {name:'Suco gelado',price:8},
+    {name:'Hambúrguer',price:15}
+  ],outdoorOwned:false,outdoor:''});
+  let game=starter(),client=null,saleTimer=null,selling=false;
+  const faces=['😄','😎','😊','🤩','😋','😁','🥳'];
+  const messages=['Cheguei pra fazer umas comprinhas!','Ouvi falar bem da sua loja!','Que vitrine bonita!','Vim escolher algo gostoso!','Hoje eu vou me mimar!'];
+  function money(n){return new Intl.NumberFormat('pt-BR').format(n)}
+  function cost(){return game.level*50}
+  function updateOutdoorVisual(dispatch=false){
+    cityCanvas.dataset.outdoor=game.outdoor||'';
+    if(dispatch)cityCanvas.dispatchEvent(new CustomEvent('city-outdoor-changed',{bubbles:true}));
+  }
+  function setClientDisplay(title,text,avatar='🙂',button='Chamar cliente'){
+    $('customer-title').textContent=title;
+    $('customer-text').textContent=text;
+    $('avatar').textContent=avatar;
+    $('serve').textContent=button;
+  }
+  function renderAutoControl(){
+    const button=$('auto-sell-toggle');
+    button.textContent='Venda automática: '+(game.autoSell?'ligada':'desligada');
+    button.setAttribute('aria-pressed',game.autoSell?'true':'false');
+    button.classList.toggle('auto-on',game.autoSell);
+    $('serve').disabled=game.autoSell;
+    $('serve').textContent=game.autoSell?'Venda automática ligada':(client?'Fazer venda':'Chamar cliente');
+  }
+  function renderOutdoor(){
+    $('outdoor-state').textContent=game.outdoorOwned
+      ? (game.outdoor ? 'Outdoor comprado · instalado na '+places[game.outdoor]+'. Trocar o lugar é grátis.' : 'Outdoor comprado · escolha onde instalar. Trocar o lugar é grátis.')
+      : 'Compre uma vez por 🪙 600 e escolha onde instalar.';
+    $('outdoor-buy').disabled=game.outdoorOwned;
+    $('outdoor-buy').textContent=game.outdoorOwned?'Outdoor comprado':'Comprar outdoor · 🪙 600';
+    document.querySelectorAll('[data-outdoor-place]').forEach(button=>{
+      const place=button.dataset.outdoorPlace;
+      button.disabled=!game.outdoorOwned;
+      button.setAttribute('aria-pressed',game.outdoor===place?'true':'false');
+      button.classList.toggle('selected',game.outdoor===place);
+    });
+    updateOutdoorVisual();
+  }
+  function render(){
+    $('money').textContent='🪙 '+money(game.money);
+    $('sales').textContent=money(game.sales);
+    $('level').textContent=game.level;
+    $('bonus').textContent='Bônus: +'+((game.level-1)*10)+'%';
+    $('count').textContent=game.products.length+' '+(game.products.length===1?'produto':'produtos');
+    $('upgrade-desc').textContent='Cada nível aumenta em 10% o valor de cada venda. Próximo: +'+(game.level*10)+'%.';
+    $('upgrade').textContent='Melhorar · 🪙 '+money(cost());
+    $('upgrade').disabled=game.money<cost()||game.level>=20;
+    if(game.level>=20){$('upgrade').textContent='Nível máximo';$('upgrade-desc').textContent='Sua loja chegou ao nível máximo!'}
+    const list=$('products');
+    list.replaceChildren();
+    if(!game.products.length){const p=document.createElement('p');p.className='empty';p.textContent='Adicione um produto para começar a vender.';list.append(p)}
+    game.products.forEach((p,i)=>{
+      const row=document.createElement('div');row.className='product';
+      const icon=document.createElement('div');icon.className='icon';icon.textContent='📦';
+      const info=document.createElement('div');info.className='info';
+      const title=document.createElement('div');title.className='name';title.textContent=p.name;
+      const sub=document.createElement('div');sub.className='small';sub.textContent='🪙 '+money(p.price)+' por venda';
+      info.append(title,sub);
+      const edit=document.createElement('button');edit.type='button';edit.className='ghost';edit.textContent='Editar';edit.setAttribute('aria-label','Editar '+p.name);
+      edit.onclick=()=>{let name=prompt('Nome do produto:',p.name);if(name===null)return;name=name.trim();if(!name||name.length>32){$('message').textContent='Use um nome de 1 a 32 caracteres.';return}let price=prompt('Preço em moedas (1 a 999):',p.price);if(price===null)return;price=Number(price);if(!Number.isInteger(price)||price<1||price>999){$('message').textContent='O preço precisa ser um número inteiro de 1 a 999.';return}game.products[i]={name,price};$('message').textContent='Produto atualizado!';render()};
+      const del=document.createElement('button');del.type='button';del.className='ghost';del.textContent='✕';del.setAttribute('aria-label','Remover '+p.name);
+      del.onclick=()=>{game.products.splice(i,1);if(client&&client.index===i){clearTimeout(saleTimer);saleTimer=null;client=null;setClientDisplay('Cliente saiu',game.products.length?'Chame outra pessoa pra comprar.':'Adicione um produto para receber clientes.','🙂','Chamar cliente')}else if(client&&client.index>i)client.index--;$('message').textContent='Produto removido.';render()};
+      row.append(icon,info,edit,del);list.append(row);
+    });
+    renderOutdoor();
+    renderAutoControl();
+  }
+  function scheduleAutoSale(){
+    clearTimeout(saleTimer);saleTimer=null;
+    if(game.autoSell&&client)saleTimer=setTimeout(()=>{saleTimer=null;if(game.autoSell)sellClient()},1200);
+  }
+  function arrive(){
+    if(client||!game.products.length)return false;
+    const i=Math.floor(Math.random()*game.products.length);
+    client={index:i};
+    $('avatar').textContent=faces[Math.floor(Math.random()*faces.length)];
+    $('customer-title').textContent='Um cliente chegou!';
+    $('customer-text').textContent=messages[Math.floor(Math.random()*messages.length)]+' Quero '+game.products[i].name+'.';
+    $('serve').textContent=game.autoSell?'Venda automática ligada':'Fazer venda';
+    scheduleAutoSale();
+    return true;
+  }
+  function sellClient(){
+    if(selling||!client
