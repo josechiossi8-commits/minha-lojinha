@@ -1,1 +1,1 @@
-Promise.all(['cidade-v2a.txt','cidade-v2b.txt'].map(p=>fetch(p).then(r=>{if(!r.ok)throw Error('Cidade indisponível');return r.text()}))).then(parts=>(0,eval)(parts.join(''))).catch(console.error);
+(async()=>{try{const parts=['cidade.part1.txt','cidade.part2.txt','cidade.part3.txt'];const src=(await Promise.all(parts.map(async p=>{const r=await fetch(p);if(!r.ok)throw Error('HTTP '+r.status+' '+p);return r.text()}))).join('');(0,eval)(src)}catch(e){console.error('Não foi possível carregar a cidade 3D:',e)}})();
