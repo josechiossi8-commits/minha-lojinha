@@ -1,0 +1,102 @@
+ma troca de tinta.
+  const upperH=1.12;
+  for(let f=1;f<floors;f++){
+    const bandY=2.48+(f-1)*upperH;
+    box(0,bandY,front+.105,rw-.18,.13,.18,'#f5ddb0');
+    const yy=bandY+.61;
+    for(const x of [-rw*.34,-rw*.17,0,rw*.17,rw*.34]){
+      box(x,yy,front+.09,.68,.72,.12,'#f3e6c3');
+      box(x,yy,front+.16,.55,.59,.045,'#91d3de');
+      box(x,yy,front+.19,.055,.62,.035,'#f8edcf');
+      box(x,yy,front+.19,.59,.055,.035,'#f8edcf');
+      box(x,yy-.40,front+.21,.70,.10,.18,'#8a5c46');
+    }
+    for(const x of [-rw*.48,rw*.48])box(x,bandY+.55,front+.09,.16,1.08,.20,'#f4d9a6');
+  }
+  // Fachada térrea: vitrines amplas, porta central e letreiro mantêm a loja reconhecível.
+  const windowY=1.13,windowW=Math.min(.94,rw*.22);
+  for(const x of [-rw*.28,rw*.28]){
+    box(x,windowY,front+.085,windowW,1.22,.12,'#f8e6bd');
+    box(x,windowY,front+.16,windowW-.14,1.04,.05,'#8ed6e0');
+    box(x,windowY,front+.19,.07,1.08,.035,'#fff0cb');
+    box(x,windowY,front+.19,windowW-.10,.07,.035,'#fff0cb');
+  }
+  box(0,.91,front+.105,.70,1.78,.15,'#704c3f');
+  box(-.17,.91,front+.195,.25,1.53,.045,'#98dce3');box(.17,.91,front+.195,.25,1.53,.045,'#a3e2e5');
+  box(.25,.90,front+.23,.035,.085,.035,'#f4d875');box(0,.045,front+.26,.90,.11,.34,'#eee0bd');
+  const signW=Math.min(rw-.40,4.25),signY=2.12;
+  box(0,signY,front+.20,signW,.62,.23,pal[2]);box(0,signY+.35,front+.215,signW,.055,.24,'#f6d37a');
+  // Marquise mais larga acompanha o prédio à medida que ele cresce.
+  box(0,1.77,front+.36,rw*.88,.18,.68,'#f7ead0');
+  const stripes=Math.min(12,6+Math.floor(level/2));
+  for(let i=0;i<stripes;i++){const x=-rw*.42+rw*.84*(i+.5)/stripes;box(x,1.76,front+.705,rw*.84/stripes,.21,.06,i%2?'#d44d45':'#f3d27e');}
+  // Pilastras laterais sobem junto com o volume; balcões dão profundidade aos pavimentos novos.
+  for(const x of [-rw*.49,rw*.49])box(x,rh/2,front+.11,.18,rh-.18,.20,'#f0d29e');
+  for(let f=1;f<floors;f++){
+    const y=2.48+(f-1)*upperH+.08;
+    box(0,y,front+.30,rw*.78,.09,.42,'#b77b54');
+    box(0,y+.10,front+.49,rw*.78,.13,.07,'#e9d6b2');
+  }
+  const pots=Math.min(10,4+Math.floor(level/2));
+  for(let i=0;i<pots;i++){const x=-rw*.43+rw*.86*(i+.5)/pots;box(x,.26,front+.27,.32,.18,.29,'#a96248');box(x,.42,front+.29,.20,.18,.18,['#4b9b53','#5aad61','#77ba59'][i%3]);}
+  // Telhado técnico e reservatório de serviço crescem com os novos pavimentos.
+  if(level>=4){
+    const units=Math.min(4,1+Math.floor((level-4)/4));
+    for(let i=0;i<units;i++){const x=(i-(units-1)/2)*.72;box(x,rh+.34,rz-.38,.54,.38,.58,['#b9d8dd','#d5e5df','#9abfc9','#a9d2db'][i%4]);box(x,rh+.55,rz-.38,.40,.05,.44,'#718994');}
+  }
+  if(level>=12){box(rw*.30,rh+.48,rz-.18,.56,.78,.62,['#b9d8dd','#f4d479','#a9d2db','#9abfc9','#829ca6','#aac9d0']);}
+  return{rw,rh,rd,rz,front,signW,signY};
+}
+function makeOutdoor(){
+  if(!outdoor)return;
+  const spots={praca:[-2.9,5.55],entrada:[2.55,1.72],estrada:[5.65,3.12]};
+  const [x,z]=spots[outdoor];if(!spots[outdoor])return;
+  // Duas pernas, moldura e painel frontal. Renderizado apenas quando o campo data-outdoor tem valor conhecido.
+  box(x-.27,1.02,z,.09,1.9,.10,'#5e5349');box(x+.27,1.02,z,.09,1.9,.10,'#5e5349');
+  box(x,1.90,z,1.38,.90,.18,'#694f45');box(x,1.90,z+.11,1.20,.72,.055,'#f7e4a8');box(x,1.43,z,.82,.12,.30,'#6f5747');
+}
+function makePlaza(){
+  // Praça compacta, lado a lado com a loja e sempre presente desde o nível 1.
+  const x=-3.0,z=5.95,w=3.8,d=2.55;
+  planeRect(x,z,w,d,.045,'#d4cbb5');
+  planeRect(x,z-d/2+.12,w-.16,.12,.058,'#eee3ca');planeRect(x,z+d/2-.12,w-.16,.12,.058,'#eee3ca');
+  planeRect(x-w/2+.12,z,.12,d-.16,.058,'#eee3ca');planeRect(x+w/2-.12,z,.12,d-.16,.058,'#eee3ca');
+  for(let xx=x-w/2+.58;xx<x+w/2-.2;xx+=.72)planeRect(xx,z,.035,d-.28,.062,'#b9b09e');
+  for(let zz=z-d/2+.48;zz<z+d/2-.15;zz+=.58)planeRect(x,zz,w-.28,.035,.063,'#b9b09e');
+  // Fonte de três níveis, água azul e pequena gerbe central.
+  const fx=-4.05,fz=6.12;
+  box(fx,.13,fz,1.05,.20,1.05,'#9c927f');box(fx,.25,fz,1.24,.12,1.24,'#e6ddc9');
+  planeRect(fx,fz,.94,.94,.323,'#69bbcc');
+  box(fx,.42,fz,.56,.18,.56,'#b7ad98');box(fx,.56,fz,.34,.12,.34,'#e6ddc9');
+  box(fx,.80,fz,.16,.44,.16,'#b7ad98');box(fx,1.04,fz,.42,.08,.42,'#e6ddc9');
+  cone(fx,1.08,fz,.14,.42,'#75cddd',8);
+  // Bancos, floreiras coloridas e postes baixos dão escala humana à praça.
+  for(const bx of [-2.12,-4.62]){
+    box(bx,.43,6.72,.94,.12,.30,'#a66d47');box(bx,.25,6.72,.12,.28,.34,'#66584a');
+    box(bx,.73,6.55,.94,.12,.10,'#a66d47');
+  }
+  for(const px of [-4.68,-1.34]){
+    box(px,.18,5.12,.52,.28,.48,'#b77754');box(px,.36,5.12,.40,.14,.36,'#594f46');
+    for(let i=0;i<3;i++)box(px-.12+i*.12,.57,5.12,.10,.34,.10,['#4b9b53','#e7b94f','#d87466'][i]);
+    lamp(px,5.55);
+  }
+  for(const px of [-4.73,-1.27])tree(px,6.92,.48);
+}
+function makeRoadside(){
+  // Lote verde, duas ruas e calçadas bem separadas da fachada.
+  // O chão é desenhado antes dos objetos para não esconder as casas ao fundo.
+  planeRect(0,3.12,18,2.25,.012,'#606975');planeRect(0,1.76,18,.38,.022,'#c7c4b9');planeRect(0,4.48,18,.38,.022,'#c7c4b9');
+  for(let x=-8.4;x<8.5;x+=2.15)planeRect(x,3.12,.98,.10,.032,'#f6e6a8');
+  planeRect(-6.75,0,2.0,18,.014,'#646d77');planeRect(-5.60,0,.36,18,.023,'#c7c4b9');planeRect(-7.90,0,.36,18,.023,'#c7c4b9');
+  for(let z=-8.3;z<8.4;z+=2.15)planeRect(-6.75,z,.10,.98,.034,'#f6e6a8');
+  const lots=[[-6.2,4.4],[5.2,-5.4],[6.1,-.5],[-6.45,4.1],[5.4,-3.4],[-5.7,5.5],[4.2,-5.6],[6.8,-1.6]];
+  const count=Math.min(lots.length,3+Math.floor((level-1)/2));for(let i=0;i<count;i++)makeHouse(lots[i][0],lots[i][1],i);
+  makePlaza();
+  const shop=makeRestaurant();
+  tree(3.8,5.9,.86);if(level>=3)tree(-8,5.1,.72);if(level>=5)tree(7.5,-3.8,.74);if(level>=7){tree(-8,-5,.8);tree(8,5,.8);}if(level>=10)tree(2.8,-7.3,.72);
+  lamp(-3.0,2.1);lamp(3.0,2.1);if(level>=6){lamp(-8.1,1);lamp(7.9,1);}
+  makeOutdoor();return shop;
+}
+function car(x,z,color){
+  box(x,.33,z,1.18,.43,.64,[color,color,color,color,'#252e36','#343c42']);
+  box(x-.04,.62,z,.66,.29,.48,['#8fc9d5','#a9d5dd','
